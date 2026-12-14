@@ -7,6 +7,9 @@ import { logout } from "@/server/auth-actions";
 import { swmsForJob } from "@/server/swms";
 import ClockPanel from "./clock-panel";
 import RequestForm from "./request-form";
+import IncidentForm from "./incident-form";
+import TicketsCard from "./tickets-card";
+import { expiryState, ticketLabel } from "@/lib/safety";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +19,7 @@ export default async function CrewHome() {
   const db = await getDb();
   const today = localDate(new Date(), org.timezone);
 
-  const [events, bookings, jobs, myRequests, signoffs] = await Promise.all([
+  const [events, bookings, jobs, myRequests, signoffs, myTickets] = await Promise.all([
     db.select().from(schema.timeEvents)
       .where(and(eq(schema.timeEvents.userId, user.id), eq(schema.timeEvents.workDate, today)))
       .orderBy(asc(schema.timeEvents.at)),
@@ -31,6 +34,8 @@ export default async function CrewHome() {
       .where(eq(schema.leaveRequests.userId, user.id))
       .orderBy(desc(schema.leaveRequests.createdAt)).limit(5),
     db.select().from(schema.swmsSignoffs).where(eq(schema.swmsSignoffs.userId, user.id)),
+    db.select().from(schema.tickets).where(and(eq(schema.tickets.userId, user.id), eq(schema.tickets.orgId, org.id)))
+      .orderBy(asc(schema.tickets.kind)),
   ]);
 
   const day = summariseDay(events);
@@ -113,6 +118,16 @@ export default async function CrewHome() {
       )}
 
       <section className="card" style={{ marginTop: "1rem" }}>
+        <h2>Incident, near miss or hazard</h2>
+        <IncidentForm
+          today={today}
+          now={localTime(new Date(), org.timezone)}
+          jobs={ordered.map((j) => ({ id: j.id, label: `${j.number} · ${j.name}` }))}
+          defaultJobId={day.currentJobId ?? bookings[0]?.job.id ?? ""}
+        />
+      </section>
+
+      <section className="card" style={{ marginTop: "1rem" }}>
         <h2>Sick, leave or early finish</h2>
         <RequestForm today={today} />
         {myRequests.length > 0 && (
@@ -125,6 +140,20 @@ export default async function CrewHome() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="card" style={{ marginTop: "1rem" }}>
+        <h2>My tickets</h2>
+        <TicketsCard
+          rows={myTickets.map((t) => ({
+            id: t.id,
+            label: ticketLabel(t),
+            number: t.number,
+            expiresOn: t.expiresOn,
+            state: expiryState(t.expiresOn, today),
+            verified: !!t.verifiedAt,
+          }))}
+        />
       </section>
     </main>
   );

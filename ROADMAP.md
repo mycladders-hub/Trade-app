@@ -11,9 +11,9 @@ Xero Payroll push, ServiceM8 job import, AI SWMS drafting, Sheets importer.
 ## Phase 2: Run MyCladders on it (next month)
 - [ ] Alert emails/SMS to the office (late, off site, no clock-off by 6pm)
 - [ ] Auto clock-off reminder push notification
-- [ ] Incident reports from the crew app (the Crew sheet's Incident Log doc)
+- [x] Incident reports from the crew app (photo, GPS, office follow-up, WHSQ notified flag)
 - [ ] Toolbox talks and inductions with sign-off
-- [ ] Licences and tickets per person (white card, working at heights) with expiry alerts
+- [x] Licences and tickets per person (white card, working at heights) with expiry alerts
 - [ ] Overtime and award rules (ordinary vs time-and-a-half vs double) before the Xero push
 - [ ] Job costing: hours × pay rate per job, against the quote
 

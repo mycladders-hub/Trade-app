@@ -5,6 +5,7 @@ import { requireOffice } from "@/lib/auth";
 import { formatHours, localDate, localTime } from "@/lib/time";
 import { daySummaries, orgCrew, orgJobs } from "@/server/queries";
 import { resolveAlert } from "@/server/office-actions";
+import { EXPIRY_WARNING_DAYS, expiryState } from "@/lib/safety";
 
 export default async function Today({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { org } = await requireOffice();
@@ -12,14 +13,17 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const db = await getDb();
   const today = localDate(new Date(), org.timezone);
 
-  const [crew, jobs, days, bookings, alerts, pendingRequests] = await Promise.all([
+  const [crew, jobs, days, bookings, alerts, pendingRequests, tickets] = await Promise.all([
     orgCrew(org.id),
     orgJobs(org.id),
     daySummaries(org.id, today, today),
     db.select().from(schema.scheduleEntries).where(and(eq(schema.scheduleEntries.orgId, org.id), eq(schema.scheduleEntries.date, today))),
     db.select().from(schema.alerts).where(and(eq(schema.alerts.orgId, org.id), isNull(schema.alerts.resolvedAt))).orderBy(desc(schema.alerts.createdAt)).limit(50),
     db.select({ id: schema.leaveRequests.id }).from(schema.leaveRequests).where(and(eq(schema.leaveRequests.orgId, org.id), eq(schema.leaveRequests.status, "pending"))),
+    db.select({ userId: schema.tickets.userId, expiresOn: schema.tickets.expiresOn }).from(schema.tickets).where(eq(schema.tickets.orgId, org.id)),
   ]);
+  const activeIds = new Set(crew.map((c) => c.id));
+  const ticketsToCheck = tickets.filter((t) => activeIds.has(t.userId) && ["expired", "soon"].includes(expiryState(t.expiresOn, today))).length;
   const jobName = (id: string | null) => (id ? jobs.find((j) => j.id === id)?.name ?? "" : "");
   const person = (id: string | null) => crew.find((c) => c.id === id)?.name ?? "";
 
@@ -44,6 +48,11 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           <strong>Welcome.</strong> Set up in this order: <Link href="/app/jobs">add jobs</Link> (with location for GPS checks),{" "}
           <Link href="/app/crew">add crew with PINs</Link>, <Link href="/app/swms">add a SWMS</Link>, then send crew to <strong>/c/{org.slug}</strong>.
         </div>
+      )}
+      {ticketsToCheck > 0 && (
+        <p className="notice warn" style={{ marginBottom: "1rem" }}>
+          {ticketsToCheck} licence{ticketsToCheck === 1 ? " or ticket has" : "s or tickets have"} expired or expire within {EXPIRY_WARNING_DAYS} days. <Link href="/app/tickets">See tickets</Link>
+        </p>
       )}
       <div className="grid grid-4" style={{ marginBottom: "1rem" }}>
         <div className="card stat"><div className="num">{counts.on}</div><div className="label">On the tools now</div></div>

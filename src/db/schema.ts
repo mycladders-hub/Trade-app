@@ -230,6 +230,56 @@ export const alerts = pgTable(
   (t) => [index("alerts_org_open_idx").on(t.orgId, t.resolvedAt)],
 );
 
+/** Injuries, near misses, damage and hazards reported from site. */
+export const incidents = pgTable(
+  "incidents",
+  {
+    id: id(),
+    orgId: orgId(),
+    reportedById: text("reported_by_id").references(() => users.id, { onDelete: "set null" }),
+    jobId: text("job_id").references(() => jobs.id, { onDelete: "set null" }),
+    type: text("type").notNull(), // injury | near_miss | property_damage | hazard | other
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    workDate: date("work_date").notNull(), // local date it happened
+    peopleInvolved: text("people_involved"),
+    treatment: text("treatment"), // none | first_aid | doctor | hospital (injuries)
+    description: text("description").notNull(),
+    actionTaken: text("action_taken"),
+    witnesses: text("witnesses"),
+    photo: text("photo"),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    status: text("status").notNull().default("open"), // open | investigating | closed
+    officeNotes: text("office_notes"),
+    regulatorNotifiedAt: timestamp("regulator_notified_at", { withTimezone: true }),
+    closedById: text("closed_by_id").references(() => users.id, { onDelete: "set null" }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("incidents_org_status_idx").on(t.orgId, t.status)],
+);
+
+/** Licences and tickets a person holds (white card, working at heights...). */
+export const tickets = pgTable(
+  "tickets",
+  {
+    id: id(),
+    orgId: orgId(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // see TICKET_KINDS in src/lib/safety.ts
+    name: text("name"), // for kind "other"
+    number: text("number"),
+    expiresOn: date("expires_on"), // null = doesn't expire (e.g. white card)
+    photo: text("photo"),
+    verifiedById: text("verified_by_id").references(() => users.id, { onDelete: "set null" }),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tickets_org_idx").on(t.orgId), index("tickets_user_idx").on(t.userId)],
+);
+
 /** OAuth tokens / API keys for Xero, ServiceM8 and others. Secrets encrypted at rest. */
 export const integrations = pgTable(
   "integrations",
@@ -250,3 +300,5 @@ export type Organisation = typeof organisations.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
 export type TimeEvent = typeof timeEvents.$inferSelect;
+export type Incident = typeof incidents.$inferSelect;
+export type Ticket = typeof tickets.$inferSelect;
