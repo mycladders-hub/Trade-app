@@ -1,0 +1,9 @@
+{
+  "name": "TradeBase",
+  "short_name": "TradeBase",
+  "start_url": "/crew",
+  "display": "standalone",
+  "background_color": "#f5f6f4",
+  "theme_color": "#1f6f50",
+  "icons": []
+}
