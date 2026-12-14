@@ -16,6 +16,8 @@ other trades as a monthly subscription.
 - Must read and sign the job's SWMS before the first clock-on (re-sign when it changes)
 - Optional site photo on clock-on; clock-off asks blow-off / clean-up (+ photo)
 - Sick, annual leave, early finish and late start requests
+- Report an incident, near miss or hazard (with photo and GPS)
+- Add your own licences and tickets with a photo of the card
 
 **Office** (`/app`)
 - Today: who's on, who's booked but not on, hours so far, alerts
@@ -26,6 +28,8 @@ other trades as a monthly subscription.
 - Jobs: add by hand (paste a Google Maps link for the GPS point) or import from ServiceM8
 - Crew: roles (owner, admin, supervisor, crew), PINs, office logins, pay rates
 - SWMS: business default → per work type → per job. Claude drafts from job details + site notes
+- Incidents: open / investigating / closed, investigation notes, "notified to WHSQ" record
+- Tickets: everyone's licences with expiry dates; expired or due within 30 days shows on Today
 - Settings: geofence radius, late grace, SWMS/photo rules, timezone, Anthropic key, integrations
 
 **Integrations**
