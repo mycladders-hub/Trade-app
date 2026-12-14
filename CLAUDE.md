@@ -16,3 +16,15 @@ Rules:
 - Schema change: edit `src/db/schema.ts`, then `npm run db:generate -- --name <what>`.
 - Check with `npm run typecheck` and `npm run build`.
 - Users are tradies on phones: short plain words, big buttons.
+
+## The current MyCladders clock-on app must keep working
+
+MyCladders runs on the existing clock-on app (a Claude artifact reading and writing the
+"MyCladders Timesheet Log" Google Sheet). It stays live until the owner says otherwise.
+TradeBase is built alongside it and must never affect it:
+- Never write to, edit, re-share or delete that Google Sheet, its Drive photos, or the
+  artifact. Reading is fine. TradeBase code has no Google Sheets/Drive access.
+- Migration is copy-only: the importer reads CSV downloads, never the live sheet.
+- Never send timesheets to MyCladders' real Xero, or change ServiceM8, while the old app
+  is the system of record. Use a Xero demo company for testing.
+- Don't point crew at TradeBase until the owner switches over.
